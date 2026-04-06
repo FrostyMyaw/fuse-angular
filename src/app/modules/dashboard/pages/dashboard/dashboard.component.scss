@@ -1,0 +1,36 @@
+.app-dashboard {
+  /* Align content to top for better balance on large screens */
+  min-height: calc(100vh - var(--fuse-toolbar-height, 64px));
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 2rem 1.5rem; /* add a bit more space at top and bottom */
+}
+
+
+/* Big floating Add Transaction button for testing visibility */
+.fab-add-tx-big {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  top: auto;    /* ensure no inherited top offsets */
+  left: auto;   /* ensure no inherited left offsets */
+  z-index: 2000; /* ensure it stays above cards */
+  width: 88px;   /* bigger than default FAB */
+  height: 88px;
+  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.25);
+}
+.fab-add-tx-big .mat-icon {
+  font-size: 40px;
+  width: 40px;
+  height: 40px;
+  line-height: 40px;
+}
+
+
+/* Ensure Transaction History card content can fill height */
+.tx-card .mat-card-content {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}

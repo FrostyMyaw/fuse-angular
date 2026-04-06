@@ -1,0 +1,32 @@
+.container {
+    width: 100%;
+
+    .ms-button {
+        font-size: 15px;
+        font-weight: 600;
+        color: #5e5e5e;
+        background-color: #ffffff;
+        border: 1px solid #8c8c8c;
+
+        inherits: none;
+
+        display: flex;
+        align-items: center;
+        height: 41px;
+
+        padding: 0px 12px;
+        margin: 0 auto;
+
+        &:hover {
+            background-color: #f2f2f2;
+        }
+
+        .ms-logo {
+            margin-right: 12px;
+        }
+
+        .ms-text {
+            margin-right: 12px;
+        }
+    }
+}

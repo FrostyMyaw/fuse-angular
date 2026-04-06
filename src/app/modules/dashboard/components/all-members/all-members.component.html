@@ -1,0 +1,9 @@
+<app-hover-list [members]="members">
+  <div class="flex -space-x-2" aria-label="Lunch attendees">
+    <ng-container *ngFor="let n of names; trackBy: trackByName">
+      <div class="w-7 h-7 rounded-full bg-gray-200 dark:bg-gray-700 flex items-center justify-center border border-card text-[10px] font-semibold" [attr.aria-label]="n">
+        {{ getInitials(n) }}
+      </div>
+    </ng-container>
+  </div>
+</app-hover-list>

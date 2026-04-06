@@ -1,0 +1,53 @@
+<span
+  class="hover-trigger group focus:outline-none"
+  cdkOverlayOrigin
+  #origin="cdkOverlayOrigin"
+  tabindex="0"
+  (mouseenter)="onEnter()"
+  (mouseleave)="onLeave()"
+  (focusin)="onEnter()"
+  (focusout)="onLeave()"
+>
+  <ng-content></ng-content>
+</span>
+
+<ng-template
+  cdkConnectedOverlay
+  [cdkConnectedOverlayOrigin]="origin"
+  [cdkConnectedOverlayOpen]="open"
+  [cdkConnectedOverlayPositions]="positions"
+  [cdkConnectedOverlayFlexibleDimensions]="true"
+  [cdkConnectedOverlayPush]="true"
+  [cdkConnectedOverlayScrollStrategy]="scrollStrategy"
+  [cdkConnectedOverlayHasBackdrop]="false"
+>
+  <div
+    class="pointer-events-auto z-[1000] min-w-[220px] max-w-[280px] p-3 rounded-xl border border-white/20 bg-white/60 shadow-xl backdrop-blur-md dark:border-white/10 dark:bg-slate-900/40 transition duration-150 ease-out"
+    role="dialog"
+    aria-label="Member details"
+  >
+    <div class="flex items-center">
+      <div class="w-10 h-10 rounded-full bg-gray-200 dark:bg-gray-700 flex items-center justify-center overflow-hidden mr-3 text-sm font-semibold">
+        <ng-container *ngIf="member?.avatarUrl; else initialsTpl">
+          <img [src]="member?.avatarUrl" [alt]="member?.name || 'Avatar'" class="w-full h-full object-cover" />
+        </ng-container>
+        <ng-template #initialsTpl>{{ initials }}</ng-template>
+      </div>
+      <div class="min-w-0">
+        <div class="font-medium leading-tight truncate">{{ member?.name || 'Unknown' }}</div>
+        <div class="text-xs text-secondary truncate" *ngIf="member?.email">{{ member?.email }}</div>
+      </div>
+    </div>
+    <div class="mt-3 text-sm">
+      <div class="flex items-center justify-between">
+        <div class="text-secondary">Current balance</div>
+        <div
+          [ngClass]="{ 'text-red-600': (member?.balance||0) < 0, 'text-green-600': (member?.balance||0) > 0 }"
+          class="font-semibold"
+        >
+          {{ member?.balance | currency }}
+        </div>
+      </div>
+    </div>
+  </div>
+</ng-template>

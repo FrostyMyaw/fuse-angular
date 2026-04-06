@@ -1,0 +1,76 @@
+<app-vertical-navbar></app-vertical-navbar>
+
+<div class="relative min-h-[100dvh] w-full overflow-hidden bg-gradient-to-br from-primary-50 via-primary-100 to-primary-200 dark:from-primary-900 dark:via-primary-950 dark:to-neutral-950 p-6 flex min-w-0 items-start justify-center">
+  <div class="max-w-6xl w-full h-full flex flex-col gap-6 py-4">
+    <!-- Current user card -->
+    <mat-card class="rounded-3xl border border-white/20 bg-white/60 shadow-xl backdrop-blur-md dark:border-white/10 dark:bg-slate-900/40">
+      <mat-card-header>
+        <div mat-card-avatar class="w-12 h-12 rounded-full bg-gray-200 dark:bg-gray-700 flex items-center justify-center text-base font-semibold">
+          {{ getInitials(meName) }}
+        </div>
+        <mat-card-title>{{ meName }}</mat-card-title>
+        <mat-card-subtitle>{{ meEmail }}</mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="text-sm" [class.text-green-600]="meBalance > 0" [class.text-red-600]="meBalance < 0">
+          Balance: {{ meBalance | currency }}
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Active members -->
+    <div class="grid gap-3">
+      <div class="text-secondary">Active members</div>
+      <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <ng-container *ngIf="active$ | async as active">
+          <mat-card *ngFor="let m of active" class="relative rounded-3xl border border-white/20 bg-white/60 shadow-xl backdrop-blur-md dark:border-white/10 dark:bg-slate-900/40">
+            <button mat-icon-button class="absolute right-2 top-2" [matMenuTriggerFor]="menu" aria-label="Member actions">
+              <mat-icon [svgIcon]="'heroicons_outline:ellipsis-vertical'"></mat-icon>
+            </button>
+            <mat-menu #menu="matMenu">
+              <button mat-menu-item (click)="setDisabled(m, true)">
+                <mat-icon [svgIcon]="'heroicons_outline:no-symbol'"></mat-icon>
+                <span>Disable</span>
+              </button>
+            </mat-menu>
+
+            <mat-card-header>
+              <div mat-card-avatar class="w-10 h-10 rounded-full bg-gray-200 dark:bg-gray-700 flex items-center justify-center text-xs font-semibold">
+                {{ getInitials(m.name) }}
+              </div>
+              <mat-card-title class="text-base">{{ m.name }}</mat-card-title>
+              <mat-card-subtitle class="text-xs">{{ m.email }}</mat-card-subtitle>
+            </mat-card-header>
+            <mat-card-content>
+              <div class="text-sm" [class.text-green-600]="m.balance > 0" [class.text-red-600]="m.balance < 0">
+                Balance: {{ m.balance | currency }}
+              </div>
+            </mat-card-content>
+          </mat-card>
+        </ng-container>
+      </div>
+    </div>
+
+    <!-- Disabled members -->
+    <div class="grid gap-3">
+      <div class="text-secondary">Disabled members</div>
+      <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <ng-container *ngIf="disabled$ | async as disabled">
+          <mat-card *ngFor="let m of disabled" class="relative rounded-3xl border border-white/20 bg-white/60 shadow-xl backdrop-blur-md dark:border-white/10 dark:bg-slate-900/40 opacity-80">
+            <button mat-stroked-button color="primary" class="absolute right-2 top-2" (click)="setDisabled(m, false)">Activate</button>
+            <mat-card-header>
+              <div mat-card-avatar class="w-10 h-10 rounded-full bg-gray-200 dark:bg-gray-700 flex items-center justify-center text-xs font-semibold">
+                {{ getInitials(m.name) }}
+              </div>
+              <mat-card-title class="text-base">{{ m.name }}</mat-card-title>
+              <mat-card-subtitle class="text-xs">{{ m.email }}</mat-card-subtitle>
+            </mat-card-header>
+            <mat-card-content>
+              <div class="text-sm text-secondary">Balance: {{ m.balance | currency }}</div>
+            </mat-card-content>
+          </mat-card>
+        </ng-container>
+      </div>
+    </div>
+  </div>
+</div>

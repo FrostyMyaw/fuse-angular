@@ -1,0 +1,265 @@
+<app-vertical-navbar></app-vertical-navbar>
+<div class="relative min-h-[100dvh] w-full overflow-hidden\n            bg-gradient-to-br from-primary-50 via-primary-100 to-primary-200\n            dark:from-primary-900 dark:via-primary-950 dark:to-neutral-950\n            app-dashboard p-6 flex flex-auto items-start justify-center">
+  <div class="max-w-6xl w-full h-full flex flex-col gap-6 lg:grid lg:grid-cols-3 lg:grid-rows-[auto_1fr] py-4" [@cardsStagger] [attr.data-key]="cardsKey">
+
+    <!-- Card 1: Combined Spending Overview -->
+    <mat-card
+      class="w-full order-1 lg:order-none lg:col-span-2 lg:min-h-[260px]
+             rounded-3xl border border-white/20 bg-white/60 shadow-xl backdrop-blur-md
+             dark:border-white/10 dark:bg-slate-900/40"
+      [@cardFadeIn]="{ value: 'in', params: { delay: '240ms' } }">
+      <mat-card-content class="p-6">
+        <div class="flex items-start justify-between mb-4">
+          <div>
+            <div class="text-secondary text-sm">Spending Overview</div>
+            <h2 class="text-lg font-semibold">{{ selectedLabel }}</h2>
+          </div>
+          <mat-button-toggle-group [(ngModel)]="selectedPeriod" (ngModelChange)="onPeriodChange($event)" aria-label="Select period" name="periodToggle">
+            <mat-button-toggle value="week">Week</mat-button-toggle>
+            <mat-button-toggle value="month">Month</mat-button-toggle>
+            <mat-button-toggle value="year">Year</mat-button-toggle>
+          </mat-button-toggle-group>
+        </div>
+
+        <div class="grid gap-6 grid-cols-1 sm:grid-cols-3">
+          <div class="flex items-center">
+            <mat-icon class="text-secondary mr-4">account_balance_wallet</mat-icon>
+            <div>
+              <div class="text-secondary text-sm">Current Balance</div>
+              <div class="text-xl font-semibold">{{ totalBalance | currency }}</div>
+            </div>
+          </div>
+
+          <div class="flex items-center">
+            <mat-icon class="text-secondary mr-4">payments</mat-icon>
+            <div>
+              <div class="text-secondary text-sm">Amount Spent</div>
+              <div class="text-xl font-semibold">{{ spentValue | currency }}</div>
+            </div>
+          </div>
+
+          <div class="flex items-center">
+            <mat-icon class="text-secondary mr-4">calendar_today</mat-icon>
+            <div>
+              <div class="text-secondary text-sm">Average Daily Spend</div>
+              <div class="text-xl font-semibold">{{ avgDailySpend | currency }}</div>
+            </div>
+          </div>
+        </div>
+
+        <hr class="my-6" />
+
+        <div class="mt-6">
+            <div class="text-secondary text-sm mb-2">Check a specific day</div>
+          <!-- 3-column layout on >=sm: [ Date | Spent | Balance ] -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 items-stretch">
+            <!-- Date picker with constrained width so metrics stay on same row -->
+            <mat-form-field appearance="outline" class="w-full sm:col-span-1 sm:w-auto sm:max-w-[12rem] md:max-w-[14rem]">
+              <mat-label>Month</mat-label>
+              <input matInput [matDatepicker]="picker" [(ngModel)]="selectedDate" (ngModelChange)="onSelectedDateChange($event)" [max]="today" name="selectedDate" placeholder="MMM yyyy">
+              <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+              <mat-datepicker
+                #picker
+                startView="year"
+                (yearSelected)="chosenYearHandler($event)"
+                (monthSelected)="chosenMonthHandler($event, picker)"
+                [startAt]="selectedDate"
+                panelClass="month-picker"
+              ></mat-datepicker>
+
+            </mat-form-field>
+
+            <!-- Metrics occupy remaining two columns as a 2-col grid -->
+            <div class="sm:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-4 items-stretch">
+              <div class="h-full flex flex-col">
+                <div class="text-secondary text-sm mb-1">Spent on this day</div>
+                <div class="h-full p-4 rounded border border-divider flex items-center">
+                  <div class="text-lg font-semibold">{{ spentOnSelectedDate | currency }}</div>
+                </div>
+              </div>
+              <div class="h-full flex flex-col">
+                <div class="text-secondary text-sm mb-1">Balance on this day</div>
+                <div class="h-full p-4 rounded border border-divider flex items-center">
+                  <div class="text-lg font-semibold">{{ balanceOnSelectedDate | currency }}</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Card 2: Transaction History -->
+    <mat-card
+      class="w-full order-3 lg:order-none lg:col-span-2 lg:row-start-2 lg:h-full tx-card
+             rounded-3xl border border-white/20 bg-white/60 shadow-xl backdrop-blur-md
+             dark:border-white/10 dark:bg-slate-900/40"
+      [@cardFadeIn]="{ value: 'in', params: { delay: '120ms' } }">
+      <mat-card-header>
+        <mat-card-title>Transaction History</mat-card-title>
+        <mat-card-subtitle>Last payments from team members</mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-content class="p-0 flex flex-col h-full">
+        <div class="grid grid-cols-[2fr_1fr_2fr_auto_auto] px-4 py-3 text-secondary text-xs font-medium uppercase tracking-wide">
+          <div>Member</div>
+          <div>Date</div>
+          <div>Lunchers</div>
+          <div class="text-right">Amount</div>
+          <div></div>
+        </div>
+        <!-- Virtual scroll viewport: 4 rows tall on small/medium, fills remaining height on large screens -->
+        <cdk-virtual-scroll-viewport
+          class="divide-y divide-divider block h-60 lg:flex-1 lg:min-h-0 lg:h-auto"
+          [itemSize]="60"
+          role="list"
+          aria-label="Transaction history"
+          (scrolledIndexChange)="onScrolledIndexChange($event)"
+        >
+          <div
+            *cdkVirtualFor="let t of displayedTransactions; let i = index; trackBy: trackByTransaction"
+            [@slideInOnEnter]
+            class="grid grid-cols-[2fr_1fr_2fr_auto_auto] items-center px-4 py-3"
+            role="listitem"
+            tabindex="0"
+          >
+              <app-hover-card [member]="getMemberByName(t.name)">
+            <div class="flex items-center min-w-0">
+              <div class="w-8 h-8 rounded-full bg-gray-200 dark:bg-gray-700 flex items-center justify-center mr-3 text-sm font-semibold">
+                {{ getInitials(t.name) }}
+              </div>
+
+                <div class="whitespace-normal">{{ t.name }}</div>
+
+            </div>
+              </app-hover-card>
+            <div class="text-sm text-secondary">{{ t.date | date:'mediumDate' }}</div>
+            <div class="flex items-center">
+              <app-all-members
+                [names]="getLunchersFor(t)"
+                [resolveMember]="getMemberByName.bind(this)"
+              ></app-all-members>
+            </div>
+            <div class="text-right font-semibold">{{ t.amount | currency }}</div>
+            <div class="flex items-center justify-end">
+              <!-- More (kebab) menu trigger -->
+              <button
+                mat-icon-button
+                [matMenuTriggerFor]="txMenuRef"
+                aria-label="Transaction actions"
+                matTooltip="Actions"
+              >
+                <mat-icon>more_vert</mat-icon>
+              </button>
+
+              <!-- Per-row menu (scoped inside the row so the template ref is unique) -->
+              <mat-menu #txMenuRef="matMenu">
+                <button mat-menu-item [routerLink]="['/pay-paid', 'edit', i]" [state]="{ tx: t }">
+                  <mat-icon>edit</mat-icon>
+                  <span>Edit</span>
+                </button>
+                <button mat-menu-item (click)="onDeleteTransaction(t, i)">
+                  <mat-icon color="warn">delete</mat-icon>
+                  <span>Delete</span>
+                </button>
+              </mat-menu>
+            </div>
+          </div>
+
+          <div *ngIf="displayedTransactions.length === 0 && !isLoadingMore" class="px-4 py-6 text-center text-secondary">
+            No transactions to display.
+          </div>
+          <div *ngIf="isLoadingMore" class="px-4 py-3 text-center text-secondary">
+            Loading more…
+          </div>
+          <div *ngIf="!isLoadingMore && endReached && displayedTransactions.length > 0" class="px-4 py-3 text-center text-secondary">
+            No more transactions.
+          </div>
+        </cdk-virtual-scroll-viewport>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Card 3: Team balances and next to pay -->
+    <mat-card
+      class="w-full order-2 lg:order-none lg:col-start-3 lg:row-start-1 lg:row-span-2 lg:h-full
+             rounded-3xl border border-white/20 bg-white/60 shadow-xl backdrop-blur-md
+             dark:border-white/10 dark:bg-slate-900/40"
+      [@cardFadeIn]="{ value: 'in', params: { delay: '0ms' } }">
+      <mat-card-header>
+        <mat-card-title>Team Lunch Rotation</mat-card-title>
+        <mat-card-subtitle>Balances & Next to pay</mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-content class="p-4 h-full flex flex-col">
+        <div class="mb-4 p-3 rounded-2xl border border-white/20 bg-white/60 shadow-md backdrop-blur-md dark:border-white/10 dark:bg-slate-900/40">
+          <div class="text-secondary text-sm">Next to pay</div>
+          <app-hover-card [member]="nextToPay">
+            <div class="flex items-center mt-1">
+              <div class="w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center mr-3 text-sm font-semibold">
+                {{ getInitials(nextToPay?.name || '') }}
+              </div>
+              <div class="text-lg font-semibold">{{ nextToPay?.name || '—' }}</div>
+            </div>
+          </app-hover-card>
+        </div>
+
+        <cdk-virtual-scroll-viewport
+          class="divide-y divide-divider border border-divider rounded block h-60 lg:flex-1 lg:min-h-0 lg:h-auto"
+          [itemSize]="56"
+          role="list"
+          aria-label="Team members balances list"
+          (scrolledIndexChange)="onMembersScrolledIndexChange($event)"
+        >
+          <div
+            *cdkVirtualFor="let m of displayedMembers; trackBy: trackByMember"
+            [@slideInOnEnter]
+            class="flex items-center justify-between p-3"
+            role="listitem"
+            tabindex="0"
+          >
+            <app-hover-card [member]="m">
+              <div class="flex items-center min-w-0">
+                <div class="w-8 h-8 rounded-full bg-gray-200 dark:bg-gray-700 flex items-center justify-center mr-3 text-sm font-semibold">
+                  {{ getInitials(m.name) }}
+                </div>
+                <div class="truncate">
+                  <div class="font-medium truncate">{{ m.name }}</div>
+                  <div class="text-secondary text-xs truncate" *ngIf="nextToPay?.name === m.name">Next to pay</div>
+                </div>
+              </div>
+            </app-hover-card>
+            <div class="text-right font-semibold" [ngClass]="{ 'text-red-600': m.balance < 0, 'text-green-600': m.balance > 0 }">
+              {{ m.balance | currency }}
+            </div>
+          </div>
+
+          <div *ngIf="displayedMembers.length === 0 && !isLoadingMoreMembers" class="px-4 py-6 text-center text-secondary">
+            No team members to display.
+          </div>
+          <div *ngIf="isLoadingMoreMembers" class="px-4 py-3 text-center text-secondary">
+            Loading more…
+          </div>
+          <div *ngIf="!isLoadingMoreMembers && endReachedMembers && displayedMembers.length > 0" class="px-4 py-3 text-center text-secondary">
+            No more members.
+          </div>
+        </cdk-virtual-scroll-viewport>
+      </mat-card-content>
+    </mat-card>
+  </div>
+</div>
+<!-- Floating Action Button: temporary BIG for visibility/testing -->
+
+<div class="fixed bottom-4 right-4">
+    <div class="flex items-center justify-center">
+        <button
+            mat-fab
+            color="primary"
+            class="fab-add-tx-big"
+            aria-label="Add transaction"
+            matTooltip="Add transaction"
+            matTooltipPosition="left"
+            [routerLink]="['/pay-paid']"
+        >
+            <mat-icon>add</mat-icon>
+        </button>
+    </div>
+</div>
+

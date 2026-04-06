@@ -1,0 +1,76 @@
+<app-vertical-navbar></app-vertical-navbar>
+
+<div class="relative min-h-[100dvh] w-full overflow-hidden\n            bg-gradient-to-br from-primary-50 via-primary-100 to-primary-200\n            dark:from-primary-900 dark:via-primary-950 dark:to-neutral-950\n            app-profile p-6 flex flex-auto items-start justify-center">
+  <div class="max-w-6xl w-full h-full flex flex-col gap-6 lg:grid lg:grid-cols-5 lg:grid-rows-[auto_1fr] py-4" [@cardsStagger] [attr.data-key]="cardsKey">
+
+    <!-- Profile Card — now smaller on large screens (2 of 5 columns) -->
+    <mat-card
+      class="w-full order-first lg:order-none lg:col-span-2 lg:min-h-[260px]
+             rounded-3xl border border-white/20 bg-white/60 shadow-xl backdrop-blur-md
+             dark:border-white/10 dark:bg-slate-900/40"
+      [@cardFadeIn]="{ value: 'in', params: { delay: '120ms' } }">
+      <mat-card-content class="p-6">
+        <div class="flex items-start justify-between mb-4">
+          <div>
+            <div class="text-secondary text-sm">Your Profile</div>
+            <h2 class="text-lg font-semibold">Account overview</h2>
+          </div>
+        </div>
+
+        <div class="grid gap-6 grid-cols-1 sm:grid-cols-3 lg:grid-cols-2 items-center">
+          <!-- Avatar/Icon -->
+          <div class="flex items-center gap-4 lg:col-span-2">
+            <div class="w-12 h-12 rounded-full overflow-hidden bg-gray-200 flex items-center justify-center text-sm font-semibold">
+              <ng-container *ngIf="user?.avatar; else initialsTpl">
+                <img [src]="user?.avatar" [alt]="user?.name || 'Avatar'" class="w-full h-full object-cover" />
+              </ng-container>
+              <ng-template #initialsTpl>
+                {{ initials }}
+              </ng-template>
+            </div>
+            <div>
+              <div class="text-secondary text-sm">Display Name</div>
+              <div class="text-l font-semibold">{{ displayName }}</div>
+            </div>
+          </div>
+
+          <!-- Email -->
+          <div class="flex items-center">
+            <mat-icon class="text-secondary mr-4">mail</mat-icon>
+            <div>
+              <div class="text-secondary text-sm">Email</div>
+              <div class="text-l font-semibold">{{ user?.email || '—' }}</div>
+            </div>
+          </div>
+
+          <!-- Current Balance -->
+          <div class="flex items-center lg:pl-6">
+            <mat-icon class="text-secondary mr-4">account_balance_wallet</mat-icon>
+            <div>
+              <div class="text-secondary text-sm">Current Balance</div>
+              <div class="text-xl font-semibold">{{ balance | currency }}</div>
+            </div>
+          </div>
+        </div>
+
+        <hr class="my-6" />
+
+        <!-- Optional: additional profile meta or actions can go here -->
+        <div class="mt-2 text-secondary text-sm">
+          Manage your account details and preferences.
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Profile Utilities — under the profile card (left side), to the left of Transactions -->
+    <div class="w-full lg:col-span-2 lg:row-start-2" [@cardFadeIn]="{ value: 'in', params: { delay: '200ms' } }">
+      <app-profile-utilities></app-profile-utilities>
+    </div>
+
+    <!-- Your Transactions — right side card as separate component, now larger (3 of 5 columns) -->
+    <div class="w-full order-last lg:order-none lg:col-start-3 lg:col-span-3 lg:row-start-1 lg:row-span-2" [@cardFadeIn]="{ value: 'in', params: { delay: '0ms' } }">
+      <app-my-transactions></app-my-transactions>
+    </div>
+
+  </div>
+</div>

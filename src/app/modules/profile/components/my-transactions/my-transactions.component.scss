@@ -1,0 +1,24 @@
+:host {
+  display: block;
+}
+
+/* Transactions list styling hook (currently empty) */
+
+:host {
+  height: 100%;
+}
+
+
+/* Optional polish: compact card header */
+:host ::ng-deep .mat-mdc-card-header {
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+
+:host ::ng-deep .mat-mdc-card-title {
+  margin-bottom: 0;
+}
+
+:host ::ng-deep .mat-mdc-card-subtitle {
+  margin-top: 2px;
+}

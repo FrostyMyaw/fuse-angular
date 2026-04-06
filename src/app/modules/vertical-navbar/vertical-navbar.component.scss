@@ -1,0 +1,12 @@
+.app-vertical-navbar-trigger {
+  position: fixed;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 1000;
+}
+
+/* Limit the menu height to make it scrollable if content grows */
+.app-vertical-navbar-menu {
+  max-height: 20rem;
+  overflow-y: auto;
+}

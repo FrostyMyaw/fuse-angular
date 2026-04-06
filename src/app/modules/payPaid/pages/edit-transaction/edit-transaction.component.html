@@ -1,0 +1,95 @@
+
+
+
+<div class="relative min-h-[100dvh] w-full overflow-hidden bg-gradient-to-br from-primary-50 via-primary-100 to-primary-200 dark:from-primary-900 dark:via-primary-950 dark:to-neutral-950 p-6 flex min-w-0 items-center justify-center" [@cardsStagger] [attr.data-key]="cardsKey">
+  <mat-card class="relative w-full sm:w-auto max-w-[44rem] rounded-3xl border border-white/20 bg-white/60 shadow-xl backdrop-blur-md dark:border-white/10 dark:bg-slate-900/40" [@cardFadeIn]="{ value: 'in', params: { delay: '0ms' } }">
+    <mat-card-header>
+      <mat-card-title>Edit lunch transaction</mat-card-title>
+      <mat-card-subtitle>Payer: {{ payerName }}</mat-card-subtitle>
+    </mat-card-header>
+
+    <mat-card-content class="grid gap-4 mt-4">
+      <form [formGroup]="form" (ngSubmit)="submit()" class="grid gap-6">
+        <mat-form-field appearance="outline">
+          <mat-label>Payer</mat-label>
+          <mat-select formControlName="payer">
+            <mat-option *ngFor="let m of allMembers" [value]="m.name">{{ m.name }}</mat-option>
+          </mat-select>
+        </mat-form-field>
+        <div class="grid gap-4 sm:grid-cols-2">
+          <mat-form-field appearance="outline">
+            <mat-label>Total amount</mat-label>
+            <input matInput type="number" formControlName="amount" min="0.01" step="0.01" placeholder="e.g. 86.50" />
+            <mat-error *ngIf="form.get('amount')?.hasError('required')">Amount is required</mat-error>
+            <mat-error *ngIf="form.get('amount')?.hasError('min')">Must be greater than 0</mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Date</mat-label>
+            <input matInput [matDatepicker]="picker" formControlName="date" [max]="today" />
+            <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+            <mat-datepicker #picker></mat-datepicker>
+          </mat-form-field>
+        </div>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Who joined the lunch (exclude payer)</mat-label>
+          <mat-select formControlName="attendees" multiple>
+            <mat-option *ngFor="let m of selectableTeam" [value]="m.name">{{ m.name }}</mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <!-- Avatars row -->
+        <div class="flex items-center justify-between">
+          <!-- Left: payer avatar with hover-card -->
+          <app-hover-card [member]="resolveMember(payerName)">
+            <div class="flex items-center">
+              <div class="w-8 h-8 rounded-full bg-gray-200 dark:bg-gray-700 flex items-center justify-center mr-2 text-xs font-semibold">
+                {{ getInitials(payerName) }}
+              </div>
+              <div class="text-sm">{{ payerName }}</div>
+            </div>
+          </app-hover-card>
+
+          <!-- Right: attendees avatars with hover-cards -->
+          <app-all-members
+            [names]="form.get('attendees')?.value"
+            [resolveMember]="resolveMember"
+          ></app-all-members>
+        </div>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Note (optional)</mat-label>
+          <input matInput formControlName="note" placeholder="e.g. Sushi Friday" />
+        </mat-form-field>
+
+        <div class="p-2 rounded border border-divider bg-card">
+          <div class="text-secondary text-sm mb-2">Split preview</div>
+          <div class="grid grid-cols-3 gap-1">
+            <div>
+              <div class="text-secondary text-xs">Share per person</div>
+              <div class="text-lg font-semibold">{{ sharePerPerson | currency }}</div>
+            </div>
+            <div>
+              <div class="text-secondary text-xs">Payer credit</div>
+              <div class="text-lg font-semibold text-green-600">+ {{ payerDelta | currency }}</div>
+            </div>
+            <div>
+              <div class="text-secondary text-xs">Each attendee change</div>
+              <div class="text-lg font-semibold text-red-600">{{ attendeeDelta | currency }}</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <button mat-stroked-button type="button" [routerLink]="['/dashboard']">Cancel</button>
+          <button mat-flat-button color="primary" type="submit" [disabled]="form.invalid">Save changes</button><button mat-stroked-button color="warn" class="absolute bottom-4 right-4" (click)="deleteTransaction()">Delete</button>
+        </div>
+
+      </form>
+    </mat-card-content>
+
+    <!-- Bottom-right Delete button inside the card -->
+
+  </mat-card>
+</div>

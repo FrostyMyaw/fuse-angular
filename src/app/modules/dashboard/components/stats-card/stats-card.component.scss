@@ -1,0 +1,11 @@
+.stats-card {
+  mat-card-content {
+    display: flex;
+    align-items: center;
+  }
+  mat-icon {
+    font-size: 32px;
+    height: 32px;
+    width: 32px;
+  }
+}

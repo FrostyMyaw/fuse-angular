@@ -1,0 +1,9 @@
+/* Keep the utilities card visually aligned with other profile cards */
+:host {
+  display: block;
+}
+
+:host ::ng-deep a[matRipple] {
+  text-decoration: none;
+  color: inherit;
+}

@@ -1,0 +1,26 @@
+<mat-card class="w-full rounded-3xl border border-white/20 bg-white/60 shadow-xl backdrop-blur-md dark:border-white/10 dark:bg-slate-900/40">
+  <mat-card-content class="p-6">
+    <div class="flex items-start justify-between mb-4">
+      <div>
+        <div class="text-secondary text-sm">Utilities</div>
+        <h2 class="text-lg font-semibold">Quick actions</h2>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <a
+        *ngFor="let s of shortcuts"
+        [routerLink]="[s.route]"
+        class="group rounded-2xl border border-black/5 dark:border-white/5 bg-white/70 dark:bg-white/5 p-4 flex items-start gap-4 hover:shadow-md transition-shadow"
+        matTooltip="{{ s.hint }}"
+        matTooltipPosition="above"
+      >
+        <mat-icon class="text-secondary group-hover:text-primary-500">{{ s.icon }}</mat-icon>
+        <div>
+          <div class="font-medium">{{ s.label }}</div>
+          <div class="text-secondary text-sm">{{ s.hint }}</div>
+        </div>
+      </a>
+    </div>
+  </mat-card-content>
+</mat-card>

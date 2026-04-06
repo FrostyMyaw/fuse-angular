@@ -1,0 +1,104 @@
+<mat-card class="w-full lg:h-full lg:min-h-[70vh]
+           rounded-3xl border border-white/20 bg-white/60 shadow-xl backdrop-blur-md
+           dark:border-white/10 dark:bg-slate-900/40">
+  <mat-card-header class="items-center">
+    <mat-card-title>Your Transactions</mat-card-title>
+    <mat-card-subtitle>{{ selectedDate | date: 'MMMM y' }}</mat-card-subtitle>
+
+    <!-- Compact calendar trigger and associated input; wrapped so panel opens under icon -->
+    <div class="ml-auto relative">
+      <button
+        mat-icon-button
+        aria-label="Choose month"
+        (click)="monthPicker.open()"
+        matTooltip="Change month"
+      >
+        <mat-icon>calendar_month</mat-icon>
+      </button>
+
+      <!-- Hidden input positioned under the icon so the overlay appears below it -->
+      <input
+        [matDatepicker]="monthPicker"
+        [value]="selectedDate"
+        (dateChange)="onMonthInputChange($event.value)"
+        [max]="today"
+        aria-hidden="true"
+        tabindex="-1"
+        style="position:absolute;top:100%;right:0;width:1px;height:1px;padding:0;margin:0;border:0;clip:rect(0 0 0 0);overflow:hidden;"
+      />
+
+      <!-- Month picker: opens on months view -->
+      <mat-datepicker
+        #monthPicker
+        startView="year"
+        (yearSelected)="chosenYearHandler($event)"
+        (monthSelected)="chosenMonthHandler($event, monthPicker)"
+        [startAt]="selectedDate"
+        panelClass="month-picker"
+      ></mat-datepicker>
+    </div>
+  </mat-card-header>
+  <mat-card-content class="p-0 h-full flex flex-col">
+    <!-- Compact header applied: month/year moved under title; removed large input bar -->
+
+    <!-- Header row like Dashboard -->
+    <div class="px-4 py-2 grid grid-cols-[2fr_1fr_2fr_auto] items-center text-xs text-secondary">
+      <div>Member</div>
+      <div>Date</div>
+      <div>Lunchers</div>
+      <div class="text-right">Amount</div>
+    </div>
+
+    <!-- Empty state -->
+    <div *ngIf="myTransactions.length === 0" class="px-4 py-6 text-center text-secondary">
+      No transactions to display.
+    </div>
+
+    <!-- Virtual scroll viewport: compact height like Dashboard -->
+    <cdk-virtual-scroll-viewport
+      class="divide-y divide-divider block h-60 lg:flex-1 lg:min-h-0 lg:h-auto"
+      [itemSize]="60"
+      role="list"
+      aria-label="Your transactions history"
+    >
+      <div
+        *cdkVirtualFor="let t of myTransactions; trackBy: trackByTransaction"
+        [@slideInOnEnter]
+        class="px-4 py-3 grid grid-cols-[2fr_1fr_2fr_auto] items-center gap-3"
+        role="listitem"
+        tabindex="0"
+      >
+        <!-- Member (payer) -->
+          <app-hover-card [member]="getMemberByName(t.name)">
+        <div class="flex items-center min-w-0">
+          <div class="w-8 h-8 rounded-full bg-gray-200 dark:bg-gray-700 flex items-center justify-center mr-3 text-sm font-semibold">
+            {{ getInitialsFromName(t.name) }}
+          </div>
+          <div class="whitespace-normal">{{ t.name }}</div>
+        </div>
+          </app-hover-card>
+
+        <!-- Date -->
+        <div class="text-sm text-secondary">{{ t.date | date: 'mediumDate' }}</div>
+
+        <!-- Lunchers (payer + attendees) -->
+        <div class="flex items-center">
+          <app-all-members
+            [names]="getLunchersFor(t)"
+            [resolveMember]="getMemberByName"
+          ></app-all-members>
+        </div>
+
+        <!-- Amount with sign (per-person logic) -->
+        <div
+          class="text-right font-semibold"
+          [ngClass]="{ 'text-green-600': getSignFor(t) === '+', 'text-red-600': getSignFor(t) === '-' }"
+          matTooltip="Computed as per-person share; payer shows credit (total - share), attendee shows debit (share)"
+        >
+          <span>{{ getSignFor(t) }}</span>
+          <span>{{ getAbsDelta(t) | currency }}</span>
+        </div>
+      </div>
+    </cdk-virtual-scroll-viewport>
+  </mat-card-content>
+</mat-card>

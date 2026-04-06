@@ -1,0 +1,9 @@
+:host { position: relative; }
+
+/* Default placement: below and aligned left of the trigger */
+.hover-card-panel {
+  top: 100%;
+  left: 0;
+}
+
+/* If close to right edge, consumer can add a class to flip, but keep simple for now */

@@ -1,0 +1,29 @@
+<div class="relative min-h-[100dvh] w-full overflow-hidden bg-gradient-to-br from-primary-50 via-primary-100 to-primary-200 dark:from-primary-900 dark:via-primary-950 dark:to-neutral-950 flex min-w-0 flex-auto flex-col items-center justify-center" [@cardsStagger] [attr.data-key]="cardsKey">
+    <div class="w-full sm:w-auto max-w-[44rem] rounded-3xl border border-white/20 bg-white/60 p-10 shadow-xl backdrop-blur-md flex h-auto flex-col items-center gap-6 dark:border-white/10 dark:bg-slate-900/40" [@cardFadeIn]="{ value: 'in', params: { delay: '0ms' } }">
+        <div class="mx-auto w-full max-w-60 sm:mx-0 sm:w-80 flex flex-col items-center">
+            <div class="w-20 h-auto">
+                <img class="block dark:hidden" src="images/logo/notbadlab-logo-light.svg" alt="NotBadLab logo light" />
+                <img class="hidden dark:block" src="images/logo/notbadlab-logo-dark.svg" alt="NotBadLab logo dark" />
+            </div>
+            <!-- Title -->
+            <div class="mt-6 text-4xl font-extrabold leading-tight tracking-tight text-center">
+                Not Bad Break
+            </div>
+            <h1 class="text-2xl font-semibold text-center">Enter Group</h1>
+
+            <hr class="my-4 w-full">
+            <div class="mt-4 w-full flex flex-col items-center gap-3">
+                <button mat-raised-button color="primary"
+                        class="w-full px-6 py-3 font-medium shadow-md transition-transform duration-200 ease-out hover:scale-[1.03] active:scale-[0.98]"
+                        (click)="joinInGroup()">
+                    NotBadLab
+                </button>
+                <button mat-stroked-button color="warn"
+                        class="w-full px-6 py-3 font-medium shadow-md transition-transform duration-200 ease-out hover:scale-[1.03] active:scale-[0.98]"
+                        (click)="goToSignOut()">
+                    Sign out
+                </button>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,59 @@
+<span
+  class="hover-trigger group focus:outline-none"
+  cdkOverlayOrigin
+  #origin="cdkOverlayOrigin"
+  tabindex="0"
+  (mouseenter)="onEnter()"
+  (mouseleave)="onLeave()"
+  (focusin)="onEnter()"
+  (focusout)="onLeave()"
+>
+  <!-- The trigger content (e.g., an avatar stack or a label) is projected here -->
+  <ng-content></ng-content>
+</span>
+
+<ng-template
+  cdkConnectedOverlay
+  [cdkConnectedOverlayOrigin]="origin"
+  [cdkConnectedOverlayOpen]="open"
+  [cdkConnectedOverlayPositions]="positions"
+  [cdkConnectedOverlayFlexibleDimensions]="true"
+  [cdkConnectedOverlayPush]="true"
+  [cdkConnectedOverlayScrollStrategy]="scrollStrategy"
+  [cdkConnectedOverlayHasBackdrop]="false"
+>
+  <div
+    class="hover-list-panel pointer-events-auto z-[1000] w-[280px] max-w-[86vw] rounded-xl border border-white/20 bg-white/60 shadow-xl backdrop-blur-md dark:border-white/10 dark:bg-slate-900/40 transition duration-150 ease-out"
+    role="dialog"
+    aria-label="Members list"
+    (mouseenter)="onEnter()"
+    (mouseleave)="onLeave()"
+  >
+    <!-- Header -->
+    <div class="px-3 py-2 border-b border-divider text-sm font-medium">Members</div>
+
+    <!-- Scrollable list area -->
+    <!-- Max height: 2 rows on sm/md, 3 rows on lg+. Each row ~56px; use Tailwind approximations. -->
+    <div class="overflow-y-auto max-h-32 lg:max-h-44">
+      <ul class="divide-y divide-divider">
+        <li *ngFor="let m of members" class="p-3 flex items-center justify-between">
+          <div class="flex items-center min-w-0">
+            <div class="w-8 h-8 rounded-full bg-gray-200 dark:bg-gray-700 flex items-center justify-center mr-3 text-sm font-semibold overflow-hidden">
+              <ng-container *ngIf="m.avatarUrl; else initialsTpl">
+                <img [src]="m.avatarUrl" [alt]="m.name || 'Avatar'" class="w-full h-full object-cover" />
+              </ng-container>
+              <ng-template #initialsTpl>{{ getInitials(m.name) }}</ng-template>
+            </div>
+            <div class="min-w-0">
+              <div class="font-medium truncate leading-tight">{{ m.name || 'Unknown' }}</div>
+              <div class="text-xs text-secondary truncate" *ngIf="m.email">{{ m.email }}</div>
+            </div>
+          </div>
+          <div class="ml-3 text-right font-semibold" [ngClass]="{ 'text-red-600': (m.balance||0) < 0, 'text-green-600': (m.balance||0) > 0 }">
+            {{ m.balance | currency }}
+          </div>
+        </li>
+      </ul>
+    </div>
+  </div>
+</ng-template>

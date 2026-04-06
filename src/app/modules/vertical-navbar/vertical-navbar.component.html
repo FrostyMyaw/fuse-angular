@@ -1,0 +1,41 @@
+<!-- Fixed top-left menu trigger -->
+<div class="app-vertical-navbar-trigger">
+  <button mat-icon-button [matMenuTriggerFor]="appMenu" aria-label="Open app menu">
+    <mat-icon [svgIcon]="'heroicons_outline:bars-3'"></mat-icon>
+  </button>
+</div>
+
+<!-- Vertical menu (scrollable if needed) -->
+<mat-menu #appMenu="matMenu" xPosition="after" yPosition="below" class="app-vertical-navbar-menu">
+  <!-- Dashboard -->
+  <button mat-menu-item [routerLink]="['/dashboard']">
+    <mat-icon [svgIcon]="'heroicons_outline:squares-2x2'"></mat-icon>
+    <span>Dashboard</span>
+  </button>
+
+  <!-- Profile -->
+  <button mat-menu-item [routerLink]="['/profile']">
+    <mat-icon [svgIcon]="'heroicons_outline:user'"></mat-icon>
+    <span>Profile</span>
+  </button>
+
+  <!-- Team edit -->
+  <button mat-menu-item [routerLink]="['/team/edit']">
+    <mat-icon [svgIcon]="'heroicons_outline:user-group'"></mat-icon>
+    <span>Team edit</span>
+  </button>
+
+  <!-- Settings -->
+  <button mat-menu-item [routerLink]="['/settings']">
+    <mat-icon [svgIcon]="'heroicons_outline:cog-6-tooth'"></mat-icon>
+    <span>Settings</span>
+  </button>
+
+  <mat-divider></mat-divider>
+
+  <!-- Sign out -->
+  <button mat-menu-item (click)="goSignOut()">
+    <mat-icon [svgIcon]="'heroicons_outline:arrow-right-on-rectangle'"></mat-icon>
+    <span>Sign out</span>
+  </button>
+</mat-menu>
